@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07121b">
+<title>Bengaluru Atlas — Urban Intelligence</title>
+<link rel="preconnect" href="https://unpkg.com">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07121b;--surface:#0c1b26;--surface2:#102330;--line:#1d3542;--text:#edf3ef;--muted:#91a5ad;--faint:#607680;--amber:#f2b66d;--teal:#70c9bc;--lime:#c8df83;--red:#f08070;--blue:#82aee5;--radius:13px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif}button,input{font:inherit}button{cursor:pointer}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background-image:linear-gradient(rgba(126,170,177,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(126,170,177,.08) 1px,transparent 1px);background-size:52px 52px;mask-image:linear-gradient(to bottom,black,transparent 75%);z-index:-1}
+.topbar{height:68px;padding:0 clamp(18px,5vw,72px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1b303a;background:#07121beF;position:sticky;top:0;z-index:1200;backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:.02em}.brand-mark{width:30px;height:30px;border:1px solid #59766f;border-radius:9px;display:grid;place-items:center;color:var(--amber);font-size:17px;transform:rotate(-8deg)}.brand small{display:block;font:9px "DM Mono";letter-spacing:.18em;color:var(--muted);margin-top:2px}
+.nav{display:flex;gap:26px;align-items:center}.nav a{font-size:12px;color:#b9c7c8;text-decoration:none}.nav a:hover{color:var(--amber)}.live-pill{display:flex;align-items:center;gap:8px;border:1px solid #25443f;background:#0b211f;padding:8px 11px;border-radius:30px;color:#9fd8c8;font:10px "DM Mono";letter-spacing:.08em}.pulse{width:7px;height:7px;background:#76d7a4;border-radius:50%;box-shadow:0 0 0 4px #76d7a422}
+.wrap{width:min(1320px,91vw);margin:auto}
+.hero{padding:64px 0 30px;display:grid;grid-template-columns:.92fr 1.08fr;gap:36px;align-items:center;min-height:445px}
+.kicker{font:10px "DM Mono";letter-spacing:.2em;color:var(--teal);text-transform:uppercase;display:flex;align-items:center;gap:10px}.kicker:before{content:"";width:27px;height:1px;background:var(--teal)}
+h1{font:clamp(48px,6.2vw,82px)/.98 "Playfair Display",Georgia,serif;letter-spacing:-.045em;margin:20px 0 20px;font-weight:500}h1 span{color:var(--amber);font-style:italic}.hero-copy>p{max-width:430px;color:#aabac0;font-size:15px;line-height:1.75}
+.hero-actions{display:flex;gap:11px;margin-top:27px;flex-wrap:wrap}.btn{border:1px solid var(--line);border-radius:7px;padding:12px 16px;color:var(--text);background:#10212b;font-size:12px}.btn.primary{background:var(--amber);border-color:var(--amber);color:#17202a;font-weight:700}.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.hero-visual{height:340px;position:relative;border:1px solid #28414b;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 48% 52%,#23504d 0,#12343b 30%,#0a202c 64%,#08151e 100%);box-shadow:0 30px 90px #0005}
+.hero-visual:before{content:"";position:absolute;inset:-25%;background:repeating-linear-gradient(25deg,transparent 0 28px,#d9a76a55 29px 30px,transparent 31px 66px),repeating-linear-gradient(116deg,transparent 0 40px,#85c2b955 41px 42px,transparent 43px 82px);transform:perspective(620px) rotateX(57deg) rotateZ(-17deg) scale(1.25);filter:drop-shadow(0 0 8px #e6ae6966)}
+.hero-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#6dd2bf13 55%,transparent 72%),linear-gradient(0deg,#06131de8,transparent 42%)}
+.city-label{position:absolute;z-index:2;left:22px;bottom:20px}.city-label b{display:block;font:20px "Playfair Display"}.city-label span{font:9px "DM Mono";color:#b5c9c4;letter-spacing:.14em}.visual-coordinate{position:absolute;z-index:2;right:18px;top:18px;font:9px "DM Mono";color:#b9d1c8;letter-spacing:.1em}.orbit{position:absolute;z-index:2;width:12px;height:12px;border:2px solid var(--amber);border-radius:50%;left:55%;top:43%;box-shadow:0 0 0 9px #f2b66d22,0 0 30px #f2b66d}
+.hero-stats{display:flex;gap:25px;border-top:1px solid var(--line);padding-top:20px;margin-top:28px}.hero-stats strong{display:block;font:22px "Playfair Display";font-weight:500}.hero-stats small{display:block;color:var(--muted);font:9px "DM Mono";letter-spacing:.08em;margin-top:4px;text-transform:uppercase}
+.section{padding:42px 0;border-top:1px solid #1a303b}.section-head{display:flex;align-items:end;justify-content:space-between;gap:22px;margin-bottom:20px}.eyebrow{font:9px "DM Mono";letter-spacing:.18em;text-transform:uppercase;color:var(--teal)}h2{font:clamp(30px,4vw,43px)/1.05 "Playfair Display";font-weight:500;letter-spacing:-.025em;margin:9px 0 7px}.section-head p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.mode-tabs{display:flex;gap:6px;flex-wrap:wrap}.mode{background:transparent;border:1px solid var(--line);border-radius:6px;color:#a9b8bd;padding:9px 12px;font-size:11px}.mode.active{background:#17312f;border-color:#527c70;color:#b5e4d7}
+.dashboard{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(285px,.78fr);gap:14px}
+.map-card,.intel-card,.metric-card,.chart-card{border:1px solid var(--line);background:linear-gradient(145deg,#0d1e29,#0a1721);border-radius:var(--radius);overflow:hidden}
+.map-head{height:46px;padding:0 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);font:9px "DM Mono";letter-spacing:.1em;color:#a9bec0}.map-head span:last-child{color:var(--amber)}#map{height:475px;background:#10232d}.map-foot{padding:11px 14px;display:flex;justify-content:space-between;gap:10px;color:var(--muted);font:9px "DM Mono";border-top:1px solid var(--line)}.legend{display:flex;gap:12px;flex-wrap:wrap}.legend i{width:7px;height:7px;display:inline-block;border-radius:50%;margin-right:5px}
+.intel-card{padding:17px;display:flex;flex-direction:column}.intel-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.intel-top span{font:9px "DM Mono";letter-spacing:.12em;color:var(--teal)}.search{width:100%;background:#07141d;border:1px solid #29404a;border-radius:6px;color:var(--text);padding:11px 12px;font-size:11px;outline:none}.search:focus{border-color:var(--teal)}
+.place-title{font:29px "Playfair Display";margin:15px 0 2px}.place-meta{color:var(--muted);font:9px "DM Mono";letter-spacing:.08em}
+.aqi-block{display:flex;align-items:center;gap:15px;padding:19px 0;border-bottom:1px solid var(--line)}.aqi-number{font:60px/.9 "Playfair Display";letter-spacing:-.06em}.aqi-info b{display:block;font-size:12px;font-weight:600}.aqi-info small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.aqi-ring{margin-left:auto;width:65px;height:65px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--aqi-color,var(--lime)) 0 65%,#233741 65% 100%);position:relative}.aqi-ring:before{content:"";position:absolute;inset:5px;background:#0c1b26;border-radius:50%}.aqi-ring span{position:relative;font:9px "DM Mono";color:var(--muted)}
+.readings{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.reading{background:#10232e;border:1px solid #203945;border-radius:7px;padding:11px}.reading small{display:block;color:var(--muted);font:9px "DM Mono";letter-spacing:.07em}.reading strong{display:block;font:19px "Playfair Display";margin-top:5px}.reading em{font:9px "DM Mono";font-style:normal;color:var(--muted)}
+.chart-title{display:flex;justify-content:space-between;margin:19px 0 8px;font-size:10px;color:#c6d1d1}.chart-title small{font:9px "DM Mono";color:var(--muted)}.bars{height:67px;display:flex;gap:4px;align-items:end;border-bottom:1px solid #2b414a;padding:0 1px}.bar{flex:1;min-height:5px;background:#367d7b;border-radius:3px 3px 0 0;opacity:.85}.bar:nth-child(4n){background:var(--amber)}.bar:nth-child(7n){background:#6d9db0}
+.localities{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.locality{background:#0d1c26;border:1px solid #243b46;border-radius:5px;padding:7px 9px;color:#aebdc0;font-size:9px}.locality.active{border-color:var(--amber);color:var(--amber)}
+.insight-grid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:12px}.metric-card{padding:16px}.metric-card .label{font:9px "DM Mono";letter-spacing:.1em;color:var(--muted);text-transform:uppercase}.metric-card strong{display:block;font:30px "Playfair Display";margin:8px 0 3px}.metric-card p{margin:0;color:var(--muted);font-size:10px}.metric-card .accent{color:var(--amber)}
+.scenario{display:grid;grid-template-columns:.8fr 1.2fr;gap:18px;align-items:start}.scenario-copy p{color:var(--muted);font-size:12px;line-height:1.7;max-width:350px}.scenario-box{border:1px solid var(--line);background:#0c1b26;border-radius:var(--radius);padding:16px}.scenario-row{display:grid;grid-template-columns:105px 1fr 50px;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #1e3440;font-size:10px}.track{height:6px;background:#20343e;border-radius:9px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:9px}.toggles{display:flex;gap:15px;flex-wrap:wrap;margin-top:14px}.toggles label{font-size:10px;color:#c3d0d0;display:flex;gap:7px;align-items:center}.toggles input{accent-color:var(--amber)}
+.source-note{color:var(--faint);font-size:9px;line-height:1.6;margin-top:14px}
+footer{padding:30px 0 45px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:25px;color:var(--muted);font-size:10px;line-height:1.7}footer strong{font:19px "Playfair Display";color:var(--text)}footer a{color:var(--amber)}
+.leaflet-container{font-family:"DM Sans",sans-serif}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0c1b26;color:var(--text);border:1px solid #2b414a;box-shadow:0 10px 35px #0008}.leaflet-popup-content{margin:12px;font-size:11px}.leaflet-control-zoom a{background:#0c1b26!important;color:#e8f0ec!important;border-color:#29404a!important}
+@media(max-width:850px){.wrap{width:92vw}.topbar{padding:0 4vw}.nav{gap:13px}.nav a:nth-child(3){display:none}.hero{grid-template-columns:1fr;padding:42px 0 25px;gap:25px}.hero-visual{height:245px}.dashboard{grid-template-columns:1fr}.intel-card{min-height:0}.section-head{align-items:flex-start;flex-direction:column}.insight-grid{grid-template-columns:1fr 1fr}.insight-grid .metric-card:first-child{grid-column:span 2}.scenario{grid-template-columns:1fr}#map{height:390px}}
+@media(max-width:460px){.live-pill{font-size:0;padding:9px}.live-pill .pulse{margin:0}.brand{font-size:13px}.nav a{font-size:10px}.hero-stats{gap:17px}.hero-stats strong{font-size:19px}.map-foot{flex-direction:column}.insight-grid{grid-template-columns:1fr 1fr}.scenario-row{grid-template-columns:82px 1fr 38px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">⌁</div><div>BENGALURU ATLAS<small>URBAN INTELLIGENCE / 01</small></div></div>
+  <nav class="nav"><a href="#explore">Explore</a><a href="#insights">Insights</a><a href="#scenario">Scenarios</a></nav>
+  <div class="live-pill"><i class="pulse"></i> DATA EXPLORER</div>
+</header>
+<main class="wrap">
+<section class="hero">
+  <div class="hero-copy">
+    <div class="kicker">A living portrait of the city</div>
+    <h1>Read the city.<br><span>Shape tomorrow.</span></h1>
+    <p>One connected view of Bengaluru's streets and air. Explore neighbourhood-level patterns, compare places, and understand the urban signals shaping everyday life.</p>
+    <div class="hero-actions"><button class="btn primary" onclick="document.querySelector('#explore').scrollIntoView({behavior:'smooth'})">Open city explorer ↗</button><button class="btn" onclick="selectArea('Madiwala')">View a locality</button></div>
+    <div class="hero-stats"><div><strong id="location-count">29</strong><small>Mapped localities</small></div><div><strong>02</strong><small>Urban dimensions</small></div><div><strong>01</strong><small>City / Bengaluru</small></div></div>
+  </div>
+  <div class="hero-visual"><div class="visual-coordinate">12°58' N &nbsp; 77°35' E</div><div class="orbit"></div><div class="city-label"><b>Bengaluru, in layers.</b><span>PEOPLE · MOBILITY · ATMOSPHERE</span></div></div>
+</section>
+<section class="section" id="explore">
+  <div class="section-head"><div><div class="eyebrow">01 / City explorer</div><h2>Explore the urban pulse.</h2><p>Choose a locality on the map or search by name to inspect its air-quality snapshot.</p></div>
+  <div class="mode-tabs"><button class="mode active" data-mode="city">City</button><button class="mode" data-mode="aqi">Air quality</button><button class="mode" data-mode="traffic">Traffic</button><button class="mode" data-mode="combined">Combined</button><button class="mode" data-mode="high">AQI &gt; 100</button></div></div>
+  <div class="dashboard">
+    <div class="map-card"><div class="map-head"><span>BENGALURU / LOCALITY NETWORK</span><span id="map-mode">CITY VIEW</span></div><div id="map"></div><div class="map-foot"><div class="legend"><span><i style="background:#8bcf9f"></i>Good</span><span><i style="background:#d7c46e"></i>Moderate</span><span><i style="background:#e99b64"></i>Poor</span><span><i style="background:#e87970"></i>Unhealthy</span></div><span>© OpenStreetMap contributors</span></div></div>
+    <aside class="intel-card">
+      <div class="intel-top"><span>LOCALITY INTELLIGENCE</span><span>↗ LIVE VIEW</span></div>
+      <input class="search" id="search" placeholder="Search a Bengaluru locality..." autocomplete="off">
+      <div class="place-title" id="place-name">Madiwala</div><div class="place-meta" id="place-meta">SOUTH-EAST BENGALURU · SELECTED AREA</div>
+      <div class="aqi-block"><div class="aqi-number" id="aqi">40</div><div class="aqi-info"><b id="aqi-status">Good air quality</b><small>India AQI · reference snapshot</small></div><div class="aqi-ring" id="aqi-ring"><span>AQI</span></div></div>
+      <div class="readings">
+        <div class="reading"><small>PM 2.5</small><strong id="pm25">23.8</strong><em>µg/m³</em></div>
+        <div class="reading"><small>PM 10</small><strong id="pm10">26</strong><em>µg/m³</em></div>
+        <div class="reading"><small>NO₂</small><strong id="no2">14.2</strong><em>µg/m³ · illustrative</em></div>
+        <div class="reading"><small>CO</small><strong id="co">647</strong><em>µg/m³ · illustrative</em></div>
+      </div>
+      <div class="chart-title"><span>Traffic rhythm</span><small>ILLUSTRATIVE PCU / HOUR</small></div><div class="bars" id="bars"></div>
+      <div class="localities" id="localities"></div>
+      <div class="source-note">AQI and particulate values are reference snapshots, not live station telemetry. NO₂, CO and traffic are illustrative fields unless connected to verified feeds.</div>
+    </aside>
+  </div>
+</section>
+<section class="section" id="insights">
+  <div class="section-head"><div><div class="eyebrow">02 / City signals</div><h2>Look beyond the number.</h2><p>Air quality and mobility are connected urban signals—not isolated scores.</p></div></div>
+  <div class="insight-grid">
+    <div class="metric-card"><div class="label">Selected locality / AQI</div><strong id="insight-aqi">40 <span class="accent">/ Good</span></strong><p id="insight-place">Madiwala · reference reading</p></div>
+    <div class="metric-card"><div class="label">Particulate matter</div><strong id="insight-pm">23.8</strong><p>PM2.5 · µg/m³</p></div>
+    <div class="metric-card"><div class="label">Localities above AQI 100</div><strong id="high-count">—</strong><p>From the displayed reference dataset</p></div>
+  </div>
+</section>
+<section class="section" id="scenario">
+  <div class="scenario"><div class="scenario-copy"><div class="eyebrow">03 / Scenario studio</div><h2>What could change?</h2><p>Explore how hypothetical mobility interventions might affect a locality. Adjust the levers to see an illustrative scenario—not a measured forecast.</p></div>
+  <div class="scenario-box"><div class="eyebrow" id="scenario-place">MADIWALA / MODEL</div>
+    <div class="scenario-row"><span>Air-quality index</span><div class="track"><div class="fill" id="aqi-fill" style="width:40%"></div></div><b id="aqi-change">Baseline</b></div>
+    <div class="scenario-row"><span>Traffic activity</span><div class="track"><div class="fill" id="traffic-fill" style="width:62%"></div></div><b id="traffic-change">Baseline</b></div>
+    <div class="toggles"><label><input type="checkbox" id="signals"> Adaptive signals</label><label><input type="checkbox" id="idling"> Reduce idling</label><label><input type="checkbox" id="transit"> Shift to transit</label></div>
+    <div class="source-note">Illustrative scenario assumptions only. Weather, regional pollution, road works and other emission sources are not modelled.</div>
+  </div></div>
+</section>
+<footer><div><strong>⌁ Bengaluru Atlas</strong><br>Urban intelligence for a city in motion.<br>Designed to explore mobility and air-quality patterns.</div><div><b>Data & attribution</b><br>AQI / PM reference: <a href="https://www.aqi.in/in/dashboard/india/karnataka/bangalore" target="_blank" rel="noopener">AQI.in Bengaluru</a>.<br>Map tiles: © OpenStreetMap contributors · Leaflet.<br>Not an official monitoring or emergency-warning service.</div></footer>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const places = [
+
+["Madiwala",40,23.8,26,14.2,647,12.922,77.606,14826],
+["ARK Serene County",88,29,38,12.5,410,12.916,77.675],["Electronic City Phase 1",180,97,126,24.0,720,12.845,77.660],
+["Electronic City Phase I",94,32,42,13.4,430,12.839,77.677],
+["Electronic City Phase I Station 1",94,32,42,13.4,430,12.842,77.674],["EPIP Zone",90,30,39,12.8,405,12.987,77.728],
+["Eshwara Layout",84,27,35,11.8,390,12.963,77.650],["Eswara Layout",93,31,41,13.2,425,12.955,77.658],
+["Evergreen Layout",86,28,36,12.1,400,12.969,77.704],["EWS Colony",96,33,43,14.0,450,12.970,77.710],
+["Ferns City",90,30,39,12.8,420,12.970,77.716],["Ferns Paradise",86,28,36,12.1,400,12.965,77.720],
+["KR Puram",103,37,47,15.1,560,13.007,77.696],["Nagarbhavi 1st Stage",102,36,47,14.9,510,12.956,77.508],
+["Nagashetty Hall",91,31,40,13.0,445,13.018,77.570],["Sector 5 Station 2",107,38,50,15.7,535,12.916,77.638],
+["Sector 5 Station 3",90,30,39,12.8,480,12.912,77.645],["Varthur",86,28,36,12.1,430,12.940,77.747],
+["Vasantha Vallabha Nagar",102,36,47,14.9,470,12.901,77.565],["Vastu Bhoomi",87,28,37,12.4,410,12.960,77.680],
+["Venkatachary Nagar",89,29,38,12.7,440,13.015,77.635],["Venkatadri Layout",92,31,40,13.1,420,12.925,77.610],
+["Venkatapura Provident Sunworth",89,30,39,12.7,390,12.865,77.485],["VGP Layout",87,28,37,12.4,410,12.913,77.625],
+["Vibhutipura Extension",88,29,37,12.5,455,12.970,77.675],["Vijayanagara",90,30,39,12.8,500,12.970,77.535],
+["Vinayak Nagar",76,22,29,9.8,350,12.990,77.610],["Volagalahalli",72,21,27,9.2,300,13.120,77.570],
+["Whitefield",89,29,38,12.7,520,12.969,77.750],["Yadava Layout",96,34,44,14.0,450,13.025,77.592],["Yelahanka New Town",87,28,37,12.4,390,13.100,77.580]
+];
+const map=L.map('map',{scrollWheelZoom:false}).setView([12.9716,77.5946],10);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+let markers=[],selected=0,mode='city';
+function category(a){return a<=50?'Good':a<=100?'Moderate':a<=150?'Poor':a<=200?'Unhealthy':'Very unhealthy'}
+function color(a){return a<=50?'#8bcf9f':a<=100?'#d7c46e':a<=150?'#e99b64':a<=200?'#e87970':'#b78de0'}
+function renderMarkers(){markers.forEach(m=>map.removeLayer(m));markers=[];places.forEach((p,i)=>{if(mode==='high' && p[1]<=100)return;const c=mode==='traffic'?'#70c9bc':color(p[1]);let marker=L.circleMarker([p[6],p[7]],{radius:mode==='traffic'?Math.max(7,Math.min(16,(p[8]||p[5]*20.5)/900)):Math.max(7,Math.min(16,p[1]/10)),weight:1.5,color:'#07121b',fillColor:c,fillOpacity:.94}).addTo(map);marker.bindTooltip(`${p[0]} · AQI ${p[1]}`);marker.on('click',()=>selectArea(p[0]));markers.push(marker);});}
+function selectArea(name){let i=places.findIndex(p=>p[0].toLowerCase()===name.toLowerCase());if(i<0)return;selected=i;let p=places[i],a=p[1],cat=category(a),c=color(a);document.getElementById('place-name').textContent=p[0];document.getElementById('place-meta').textContent='BENGALURU · SELECTED LOCALITY';document.getElementById('aqi').textContent=a;document.getElementById('aqi-status').textContent=cat+' air quality';document.getElementById('aqi-status').style.color=c;document.getElementById('aqi-ring').style.setProperty('--aqi-color',c);document.getElementById('pm25').textContent=p[2];document.getElementById('pm10').textContent=p[3];document.getElementById('no2').textContent=Number(p[4]).toFixed(1);document.getElementById('co').textContent=p[5];document.getElementById('insight-aqi').innerHTML=`${a} <span class="accent">/ ${cat}</span>`;document.getElementById('insight-pm').textContent=p[2];document.getElementById('insight-place').textContent=p[0]+' · reference reading';document.getElementById('scenario-place').textContent=p[0].toUpperCase()+' / MODEL';document.getElementById('bars').innerHTML=Array.from({length:18},(_,j)=>`<div class="bar" style="height:${22+((j*17+i*11)%65)}%"></div>`).join('');document.querySelectorAll('.locality').forEach(b=>b.classList.toggle('active',b.textContent===p[0]));map.panTo([p[6],p[7]]);updateScenario();}
+function updateScenario(){let p=places[selected],r=(document.getElementById('signals').checked?3:0)+(document.getElementById('idling').checked?4:0)+(document.getElementById('transit').checked?8:0);document.getElementById('aqi-change').textContent=r?'−'+Math.round(r*.55)+'%':'Baseline';document.getElementById('traffic-change').textContent=r?'−'+r+'%':'Baseline';document.getElementById('aqi-fill').style.width=Math.max(5,p[1]*(1-r*.005))+'%';document.getElementById('traffic-fill').style.width=Math.max(5,62-r*2)+'%';}
+document.getElementById('location-count').textContent=places.length;document.getElementById('high-count').textContent=places.filter(p=>p[1]>100).length;
+document.getElementById('localities').innerHTML=places.slice(0,8).map(p=>`<button class="locality" onclick="selectArea(${JSON.stringify(p[0])})">${p[0]}</button>`).join('');
+document.getElementById('search').addEventListener('input',e=>{let q=e.target.value.toLowerCase().trim();if(!q)return;let p=places.find(x=>x[0].toLowerCase().includes(q));if(p)selectArea(p[0]);});
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;document.getElementById('map-mode').textContent=mode==='high'?'AQI ABOVE 100':mode.toUpperCase()+' VIEW';renderMarkers();}));
+['signals','idling','transit'].forEach(id=>document.getElementById(id).addEventListener('change',updateScenario));
+renderMarkers();selectArea(places[0][0]);
+</script>
+</body></html>
